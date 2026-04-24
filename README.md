@@ -13,7 +13,7 @@ My background in JUCE and C++ gave me a strong foundation in audio software and 
 ## Current Focus
 
 - Leading curriculum and instruction at CanCode Communities
-- Teaching Python 1, AI, and cybersecurity in an accessible, community-centered way
+- Teaching Python, AI, and cybersecurity in an accessible, community-centered way
 - Building practical AI tools and applications in Python
 - Exploring the overlap between AI, education, cybersecurity, and creative technology
 
@@ -24,7 +24,9 @@ My background in JUCE and C++ gave me a strong foundation in audio software and 
 - Music technology, creative coding, and audio software
 - Python development for real-world tools and experiments
 
-## Tech I Use
+---
+
+<h2 align="center">Tech I Use</h2>
 
 <p align="center">
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" height="40" />
@@ -47,19 +49,23 @@ My background in JUCE and C++ gave me a strong foundation in audio software and 
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/yaml/yaml-original.svg" height="40" />
 </p>
 
-## GitHub Stats
+<h2 align="center">Github Stats</h2>
 
 <p align="center">
-<<<<<<< HEAD
   <img src="https://github-readme-stats.vercel.app/api?username=laceyp99&show_icons=true&theme=default" height="180" />
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" height="180" />
-=======
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=radical" height="180" />
->>>>>>> 6d51e2742f8ed6783061c81f884762cab42ebbfc
 </p>
 
-## Connect
+<h2 align="center">Connect</h2>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/patrickalacey/)
-[![Instagram](https://img.shields.io/badge/Instagram-%40whereislace-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/whereislace)
-[![Email](https://img.shields.io/badge/Email-patalacey%40gmail.com-red?style=for-the-badge&logo=gmail&logoColor=white)](mailto:patalacey@gmail.com)
+<p align="center">
+  <a href="https://www.linkedin.com/in/patrickalacey/">
+    <img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn">
+  </a>
+  <a href="https://instagram.com/whereislace">
+    <img src="https://img.shields.io/badge/Instagram-%40whereislace-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram">
+  </a>
+  <a href="mailto:patalacey@gmail.com">
+    <img src="https://img.shields.io/badge/Email-patalacey%40gmail.com-red?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
+  </a>
+</p>
