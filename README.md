@@ -50,8 +50,12 @@ My background in JUCE and C++ gave me a strong foundation in audio software and 
 ## GitHub Stats
 
 <p align="center">
+<<<<<<< HEAD
   <img src="https://github-readme-stats.vercel.app/api?username=laceyp99&show_icons=true&theme=default" height="180" />
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" height="180" />
+=======
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=radical" height="180" />
+>>>>>>> 6d51e2742f8ed6783061c81f884762cab42ebbfc
 </p>
 
 ## Connect
