@@ -1,4 +1,6 @@
-# Patrick Lacey
+<p align="center">
+  <img src="assets/header.svg" alt="Patrick Lacey" width="100%" />
+</p>
 
 Curriculum Coordinator and Instructor at CanCode Communities, where I teach and develop content for Python 1, AI Essentials, and Cybersecurity Essentials courses. I previously built JUCE audio plugins in C++, and I now primarily work in Python building practical AI-focused applications.
 
