@@ -1,6 +1,6 @@
 """Render the last year of GitHub contributions as an animated piano-roll SVG.
 
-Each weekday is a key on a 7-key keyboard, each week is a beat, and consecutive
+Each weekday is a white key of one octave (Sunday = B at the top, Saturday = C at the bottom), each week is a beat, and consecutive
 weeks at the same intensity on the same weekday merge into one longer note. A playhead
 sweeps left to right and notes flash as it passes.
 
@@ -34,13 +34,15 @@ LEVELS = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE"
 
 # Layout, in SVG units.
 WIDTH = 900
-TOP = 28  # room for month labels
-ROW_H = 18
-KEYS_W = 40
+TOP = 38  # room for month labels
+ROW_H = 26
+KEYS_W = 52
 GRID_X = KEYS_W + 8
 GRID_W = WIDTH - GRID_X - 6
-HEIGHT = TOP + ROW_H * 7 + 30
-BLACK_KEY_ROWS = {1, 3, 5}
+HEIGHT = TOP + ROW_H * 7 + 38
+# Weekdays map to white keys B..C (top to bottom). Black keys sit on the line between
+# two white keys, except E/F and B/C, so they are drawn at these row boundaries.
+BLACK_KEY_BOUNDARIES = (1, 2, 3, 5, 6)
 LOOP_SECONDS = 10
 # Only notes at or above this level flash as the playhead passes. Levels are
 # GitHub's quartiles of your own daily counts, so 3 means "your busier half of
@@ -118,10 +120,10 @@ def render(calendar: dict) -> str:
     add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
         f'role="img" aria-label="{calendar["totalContributions"]} GitHub contributions in the last year, drawn as a piano roll">')
     add(f"""<style>
-  .lane {{ fill: #1e5631; opacity: .05; }}
+  .lane {{ stroke: #1e5631; opacity: .15; }}
   .wk {{ fill: #ffffff; stroke: #d0d7de; }}
   .bk {{ fill: #1f2328; }}
-  .lbl {{ font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #59636e; }}
+  .lbl {{ font: 14px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #59636e; }}
   .cnt {{ font-weight: 700; fill: #1e5631; }}
   .l1 {{ fill: #9cc59f; }} .l2 {{ fill: #5a9a62; }} .l3 {{ fill: #2f7040; }} .l4 {{ fill: #1e5631; }}
   .n {{ stroke: #86efac; stroke-width: 0; animation: hit {LOOP_SECONDS}s linear infinite; }}
@@ -129,7 +131,7 @@ def render(calendar: dict) -> str:
   .head {{ fill: #d1242f; animation: sweep {LOOP_SECONDS}s linear infinite; }}
   @keyframes sweep {{ from {{ transform: translateX(0); }} to {{ transform: translateX({GRID_W:.1f}px); }} }}
   @media (prefers-color-scheme: dark) {{
-    .lane {{ opacity: .12; }}
+    .lane {{ opacity: .35; }}
     .wk {{ fill: #e6edf3; stroke: #0d1117; }}
     .bk {{ fill: #0d1117; stroke: #3d444d; }}
     .lbl {{ fill: #9198a1; }}
@@ -140,21 +142,21 @@ def render(calendar: dict) -> str:
   @media (prefers-reduced-motion: reduce) {{ .n {{ animation: none; }} .head {{ display: none; }} }}
 </style>""")
 
-    # Keyboard and lanes: black-key rows get a shaded lane, like a DAW piano roll.
-    for row in range(7):
+    # Keyboard and lanes: one lane per white key, separated by faint lines.
+    for row in range(1, 7):
         y = TOP + row * ROW_H
-        if row in BLACK_KEY_ROWS:
-            add(f'<rect class="lane" x="{GRID_X}" y="{y}" width="{GRID_W}" height="{ROW_H}"/>')
+        add(f'<line class="lane" x1="{GRID_X}" y1="{y}" x2="{GRID_X + GRID_W}" y2="{y}"/>')
     add(f'<rect class="wk" x="0.5" y="{TOP}" width="{KEYS_W}" height="{ROW_H * 7}" rx="2"/>')
     for row in range(1, 7):
         y = TOP + row * ROW_H
         add(f'<line x1="0.5" y1="{y}" x2="{KEYS_W}" y2="{y}" class="wk"/>')
-    for row in BLACK_KEY_ROWS:
-        y = TOP + row * ROW_H + 3
-        add(f'<rect class="bk" x="0.5" y="{y}" width="{KEYS_W * 0.6:.0f}" height="{ROW_H - 6}" rx="1.5"/>')
+    bk_h = ROW_H * 0.6
+    for boundary in BLACK_KEY_BOUNDARIES:
+        y = TOP + boundary * ROW_H - bk_h / 2
+        add(f'<rect class="bk" x="0.5" y="{y:.1f}" width="{KEYS_W * 0.6:.0f}" height="{bk_h:.1f}" rx="2"/>')
 
     for col, name, count in month_labels(weeks):
-        add(f'<text class="lbl" x="{GRID_X + col * cw:.1f}" y="{TOP - 9}">{name} <tspan class="cnt">{count}</tspan></text>')
+        add(f'<text class="lbl" x="{GRID_X + col * cw:.1f}" y="{TOP - 12}">{name} <tspan class="cnt">{count}</tspan></text>')
 
     for note in build_notes(weeks):
         x = GRID_X + note.start * cw + 1
@@ -164,7 +166,7 @@ def render(calendar: dict) -> str:
             f'width="{note.length * cw - 2:.1f}" height="{ROW_H - 4}" rx="3" style="animation-delay:{delay:.2f}s"/>')
 
     add(f'<rect class="head" x="{GRID_X}" y="{TOP - 4}" width="2" height="{ROW_H * 7 + 8}"/>')
-    add(f'<text class="lbl" x="{GRID_X}" y="{HEIGHT - 8}">{calendar["totalContributions"]} contributions in the last year</text>')
+    add(f'<text class="lbl" x="{GRID_X}" y="{HEIGHT - 10}">{calendar["totalContributions"]} contributions in the last year</text>')
     add("</svg>")
     return "\n".join(out) + "\n"
 

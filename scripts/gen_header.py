@@ -1,0 +1,127 @@
+"""Generator for assets/header.svg: a simulated spectrum analyzer showing someone talking.
+
+Usage: py -3 scripts/gen_header.py assets/header.svg [seed]
+
+Each of the 52 bars is a frequency bin (lows left, highs right) with its own keyframes.
+Per frame the spectrum is built from a speech model:
+  - cadence: syllables of random length and loudness, word gaps, breaths between phrases
+  - voice: a pitch bump in the lows plus two vowel formants that glide between syllables
+  - consonants: "s"-type hiss in the highs, "t"-type pops across the whole range
+  - texture: per-bin random jitter and a flickering room-noise floor
+Then analyzer ballistics are applied (instant rise, gradual fall), which is what makes
+real meters look alive rather than mechanical.
+"""
+import math, random, sys
+
+path = sys.argv[1]
+seed = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+rng = random.Random(seed)
+LOOP, FRAMES = 10.0, 100           # 10 fps; integer keyframe percentages keep the file small
+DT = LOOP / FRAMES
+BINS = 52
+
+# ---- 1. Event timeline -------------------------------------------------------
+events = []  # (start, dur, kind, params)
+t = 0.4
+while t < LOOP - 1.2:
+    phrase_gain = rng.uniform(0.7, 1.0)
+    for w in range(rng.randint(2, 7)):
+        for s in range(rng.choice([1, 1, 1, 2, 2, 3])):
+            r = rng.random()
+            if r < 0.22:
+                d = rng.uniform(0.07, 0.16)
+                events.append((t, d, "hiss", {"gain": rng.uniform(0.5, 0.95), "lo": rng.randint(28, 36)}))
+                t += d * rng.uniform(0.6, 0.9)
+            elif r < 0.4:
+                events.append((t, 0.06, "pop", {"gain": rng.uniform(0.4, 0.8)}))
+                t += 0.05
+            d = rng.uniform(0.1, 0.28)
+            gain = phrase_gain * (rng.uniform(0.75, 1.0) if s == 0 else rng.uniform(0.45, 0.8))
+            f1 = rng.uniform(7, 14); f2 = rng.uniform(16, 30)
+            events.append((t, d, "vowel", {"gain": gain, "f1": f1, "f2": f2,
+                                           "f1b": f1 + rng.uniform(-2, 2), "f2b": f2 + rng.uniform(-4, 4),
+                                           "pitch": rng.uniform(2.5, 5)}))
+            t += d * rng.uniform(0.75, 0.95)
+        t += rng.choice([rng.uniform(0.03, 0.1), rng.uniform(0.1, 0.2)])
+        if t > LOOP - 1.2:
+            break
+    t += rng.uniform(0.25, 0.7)
+
+def gauss(x, mu, width):
+    return math.exp(-((x - mu) / width) ** 2)
+
+# ---- 2. Spectrum per frame ---------------------------------------------------
+raw = [[0.0] * BINS for _ in range(FRAMES)]
+for f in range(FRAMES):
+    now = f * DT
+    spec = raw[f]
+    for start, dur, kind, p in events:
+        x = (now - start) / dur
+        if not 0 <= x <= 1:
+            continue
+        env = math.sin(math.pi * x) ** (0.5 if kind != "pop" else 0.3)
+        for b in range(BINS):
+            if kind == "vowel":
+                f1 = p["f1"] + (p["f1b"] - p["f1"]) * x
+                f2 = p["f2"] + (p["f2b"] - p["f2"]) * x
+                tilt = max(0.0, 1 - b / 46)
+                v = (0.9 * gauss(b, p["pitch"], 2.5) + 0.85 * gauss(b, f1, 3.5)
+                     + 0.6 * gauss(b, f2, 4.5) + 0.25 * tilt)
+                spec[b] = max(spec[b], p["gain"] * env * min(1.0, v))
+            elif kind == "hiss":
+                v = p["gain"] * env * (0.4 + 0.6 * rng.random()) * (1 if b >= p["lo"] else gauss(b, p["lo"], 3))
+                spec[b] = max(spec[b], v)
+            else:  # pop
+                spec[b] = max(spec[b], p["gain"] * env * rng.uniform(0.4, 1.0) * (0.6 + 0.4 * b / BINS))
+
+# ---- 3. Texture and ballistics ----------------------------------------------
+frames = [[0.0] * BINS for _ in range(FRAMES)]
+for b in range(BINS):
+    level = 0.0
+    fall = rng.uniform(0.55, 0.72)                     # each bin decays at its own rate
+    for _ in range(2):                                 # second pass so the loop seam is smooth
+        for f in range(FRAMES):
+            target = raw[f][b] * rng.uniform(0.7, 1.15) + rng.uniform(0.02, 0.09)
+            level = target if target > level else max(target, level * fall)
+            frames[f][b] = min(1.0, level)
+
+def scale(v):
+    return round(0.06 + 0.94 * v ** 0.75, 2)
+
+# ---- 4. SVG ------------------------------------------------------------------
+w, gap, h = 10, 6, 150
+x0 = (900 - (BINS * w + (BINS - 1) * gap)) / 2
+keyframes, rects = [], []
+for b in range(BINS):
+    parts, prev = [], None
+    for f in range(FRAMES):
+        v = scale(frames[f][b])
+        if v != prev:
+            parts.append(f"{f}%{{scale:1 {v:g}}}")
+        prev = v
+    parts.append(f"100%{{scale:1 {scale(frames[0][b]):g}}}")
+    keyframes.append(f"@keyframes b{b}{{{''.join(parts)}}}")
+    rects.append(f'    <rect x="{x0 + b * (w + gap):.1f}" y="{100 - h / 2:.0f}" width="{w}" height="{h}" rx="3" style="animation-name:b{b}"/>')
+
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 200" width="900" height="200" role="img" aria-label="Patrick Lacey">
+  <!-- Speech spectrum analyzer, generated by scripts/gen_header.py (seed {seed}). Text follows light/dark preference. -->
+  <style>
+    .bars rect {{ fill: #1e5631; opacity: .4; transform-box: fill-box; transform-origin: center; animation: {LOOP:g}s linear infinite; }}
+    {chr(10).join("    " + k for k in keyframes).lstrip()}
+    .name {{ font: 700 56px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; stroke: #ffffff; stroke-width: 6px; paint-order: stroke; }}
+    .tag {{ font: 18px ui-monospace, "Cascadia Code", Consolas, monospace; fill: #59636e; letter-spacing: .5px; stroke: #ffffff; stroke-width: 5px; paint-order: stroke; }}
+    @media (prefers-color-scheme: dark) {{
+      .bars rect {{ opacity: .9; }}
+      .name {{ fill: #f0f6fc; stroke: #0d1117; }}
+      .tag {{ fill: #9198a1; stroke: #0d1117; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{ .bars rect {{ animation: none; scale: 1 .3; }} }}
+  </style>
+  <g class="bars">
+{chr(10).join(rects)}
+  </g>
+  <text class="name" x="450" y="104" text-anchor="middle">Patrick Lacey</text>
+  <text class="tag" x="450" y="140" text-anchor="middle">music tech · AI · cybersecurity · python</text>
+</svg>
+'''
+open(path, "w", encoding="utf-8", newline="\n").write(svg)
