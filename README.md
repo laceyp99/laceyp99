@@ -10,6 +10,14 @@ Before that I built JUCE audio plugins in C++. Now I mostly build practical AI t
 
 ---
 
+<h2 align="center">Github Stats</h2>
+
+<p align="center">
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" height="180" />
+  <br />
+  <img src="assets/piano-roll.svg" alt="GitHub contributions drawn as a piano roll" width="100%" />
+</p>
+
 <h2 align="center">Tech I Use</h2>
 
 <p align="center">
@@ -29,12 +37,6 @@ Before that I built JUCE audio plugins in C++. Now I mostly build practical AI t
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linux/linux-original.svg" height="40" />
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows11/windows11-original-wordmark.svg" height="40" />
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/markdown/markdown-original.svg" height="40" />
-</p>
-
-<h2 align="center">Github Stats</h2>
-
-<p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" height="180" />
 </p>
 
 <h2 align="center">Connect</h2>
