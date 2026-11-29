@@ -8,12 +8,13 @@ I'm the Curriculum Coordinator and Instructor at CanCode Communities, where I te
 
 Before that I built JUCE audio plugins in C++. Now I mostly build practical AI tools in Python, and the audio background still shapes how I design them: capable under the hood, simple to use.
 
----
-
 <h2 align="center">Github Stats</h2>
 
 <p align="center">
-  <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" height="180" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=dark&background=0D1117&border=30363D" />
+    <img src="https://github-readme-streak-stats.herokuapp.com/?user=laceyp99&theme=default" alt="GitHub streak stats" height="180" />
+  </picture>
   <br />
   <img src="assets/piano-roll.svg" alt="GitHub contributions drawn as a piano roll" width="100%" />
 </p>
