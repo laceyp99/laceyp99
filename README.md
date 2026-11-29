@@ -2,7 +2,7 @@
   <img src="assets/header.svg" alt="Patrick Lacey" width="100%" />
 </p>
 
-## About Me
+<h2 align="center">About Me</h2>
 
 I'm the Curriculum Coordinator and Instructor at CanCode Communities, where I teach and write introductory Python, AI, and Cybersecurity courses.
 
