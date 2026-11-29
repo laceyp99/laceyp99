@@ -42,6 +42,10 @@ GRID_W = WIDTH - GRID_X - 6
 HEIGHT = TOP + ROW_H * 7 + 30
 BLACK_KEY_ROWS = {1, 3, 5}
 LOOP_SECONDS = 10
+# Only notes at or above this level flash as the playhead passes. Levels are
+# GitHub's quartiles of your own daily counts, so 3 means "your busier half of
+# active days" and stays meaningful as your baseline rises.
+FLASH_MIN_LEVEL = 3
 
 
 @dataclass
@@ -155,7 +159,8 @@ def render(calendar: dict) -> str:
     for note in build_notes(weeks):
         x = GRID_X + note.start * cw + 1
         delay = note.start / len(weeks) * LOOP_SECONDS
-        add(f'<rect class="n l{note.level}" x="{x:.1f}" y="{TOP + note.row * ROW_H + 2}" '
+        flash = "n " if note.level >= FLASH_MIN_LEVEL else ""
+        add(f'<rect class="{flash}l{note.level}" x="{x:.1f}" y="{TOP + note.row * ROW_H + 2}" '
             f'width="{note.length * cw - 2:.1f}" height="{ROW_H - 4}" rx="3" style="animation-delay:{delay:.2f}s"/>')
 
     add(f'<rect class="head" x="{GRID_X}" y="{TOP - 4}" width="2" height="{ROW_H * 7 + 8}"/>')
