@@ -2,7 +2,8 @@
 
 Each weekday is a white key of one octave (Sunday = B at the top, Saturday = C at the bottom), each week is a beat, and consecutive
 weeks at the same intensity on the same weekday merge into one longer note. A playhead
-sweeps left to right and notes flash as it passes.
+sweeps left to right; busier notes flash as it passes and their key lights up
+for the note's length, as if it were being played.
 
 Usage (stdlib only):
     GITHUB_TOKEN=... python scripts/piano_roll.py [login] [output.svg]
@@ -44,7 +45,7 @@ HEIGHT = TOP + ROW_H * 7 + 38
 # two white keys, except E/F and B/C, so they are drawn at these row boundaries.
 BLACK_KEY_BOUNDARIES = (1, 2, 3, 5, 6)
 LOOP_SECONDS = 10
-# Only notes at or above this level flash as the playhead passes. Levels are
+# Only notes at or above this level flash (and press their key) as the playhead passes. Levels are
 # GitHub's quartiles of your own daily counts, so 3 means "your busier half of
 # active days" and stays meaningful as your baseline rises.
 FLASH_MIN_LEVEL = 3
@@ -114,6 +115,15 @@ def month_labels(weeks: list[dict]) -> list[tuple[int, str, int]]:
 def render(calendar: dict) -> str:
     weeks = calendar["weeks"]
     cw = GRID_W / len(weeks)
+    notes = build_notes(weeks)
+    played = [n for n in notes if n.level >= FLASH_MIN_LEVEL]
+    # A key stays down for its note's length, so each distinct length needs its own
+    # keyframes (CSS keyframe percentages can't be set per element).
+    press_keyframes = " ".join(
+        f"@keyframes press{length} {{ 0%, {length / len(weeks) * 100:.2f}% {{ opacity: 1; }} "
+        f"{length / len(weeks) * 100 + 0.01:.2f}%, 100% {{ opacity: 0; }} }}"
+        for length in sorted({n.length for n in played})
+    )
     out: list[str] = []
     add = out.append
 
@@ -128,6 +138,8 @@ def render(calendar: dict) -> str:
   .l1 {{ fill: #9cc59f; }} .l2 {{ fill: #5a9a62; }} .l3 {{ fill: #2f7040; }} .l4 {{ fill: #1e5631; }}
   .n {{ stroke: #86efac; stroke-width: 0; animation: hit {LOOP_SECONDS}s linear infinite; }}
   @keyframes hit {{ 0% {{ stroke-width: 3px; }} 8%, 100% {{ stroke-width: 0; }} }}
+  .press {{ fill: #f0883e; opacity: 0; animation: {LOOP_SECONDS}s linear infinite; }}
+  {press_keyframes}
   .head {{ fill: #d1242f; animation: sweep {LOOP_SECONDS}s linear infinite; }}
   @keyframes sweep {{ from {{ transform: translateX(0); }} to {{ transform: translateX({GRID_W:.1f}px); }} }}
   @media (prefers-color-scheme: dark) {{
@@ -139,7 +151,7 @@ def render(calendar: dict) -> str:
     .l1 {{ fill: #1e5631; }} .l2 {{ fill: #2a7a44; }} .l3 {{ fill: #3a9d58; }} .l4 {{ fill: #5cc47a; }}
     .head {{ fill: #ff7b72; }}
   }}
-  @media (prefers-reduced-motion: reduce) {{ .n {{ animation: none; }} .head {{ display: none; }} }}
+  @media (prefers-reduced-motion: reduce) {{ .n, .press {{ animation: none; }} .head {{ display: none; }} }}
 </style>""")
 
     # Keyboard and lanes: one lane per white key, separated by faint lines.
@@ -150,6 +162,11 @@ def render(calendar: dict) -> str:
     for row in range(1, 7):
         y = TOP + row * ROW_H
         add(f'<line x1="0.5" y1="{y}" x2="{KEYS_W}" y2="{y}" class="wk"/>')
+    # Pressed-key overlays sit under the black keys.
+    for note in played:
+        delay = note.start / len(weeks) * LOOP_SECONDS
+        add(f'<rect class="press" x="1" y="{TOP + note.row * ROW_H + 1}" width="{KEYS_W - 1}" '
+            f'height="{ROW_H - 1}" style="animation-name:press{note.length};animation-delay:{delay:.2f}s"/>')
     bk_h = ROW_H * 0.6
     for boundary in BLACK_KEY_BOUNDARIES:
         y = TOP + boundary * ROW_H - bk_h / 2
@@ -158,7 +175,7 @@ def render(calendar: dict) -> str:
     for col, name, count in month_labels(weeks):
         add(f'<text class="lbl" x="{GRID_X + col * cw:.1f}" y="{TOP - 12}">{name} <tspan class="cnt">{count}</tspan></text>')
 
-    for note in build_notes(weeks):
+    for note in notes:
         x = GRID_X + note.start * cw + 1
         delay = note.start / len(weeks) * LOOP_SECONDS
         flash = "n " if note.level >= FLASH_MIN_LEVEL else ""
